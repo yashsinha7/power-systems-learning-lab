@@ -1,4 +1,4 @@
-# Adih Academy Power Systems Learning Lab
+# Yashwant Sinha Power Systems Learning Lab
 
 Static, client-side teaching simulator for exploring power-system generation, transmission, distribution, current, voltage, power factor, line losses, voltage drop, path efficiency, and available generation margin.
 
