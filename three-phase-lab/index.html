@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<meta name="description" content="Interactive balanced three-phase power simulator and guided laboratory experiment by Yashwant Sinha.">
+<title>Three-Phase Power Lab | Yashwant Sinha</title>
+<style>
+:root{--navy:#102a43;--blue:#176b87;--teal:#008b83;--ink:#172b3a;--muted:#596d7c;--paper:#f3f7f8;--line:#d9e3e7;--white:#fff;--red:#c84b4b;--gold:#e7aa36;--shadow:0 8px 28px #102a4312}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{background:var(--navy);color:#fff;padding:24px max(22px,calc((100vw - 1180px)/2))}header .eyebrow{color:#9be2da;text-transform:uppercase;letter-spacing:.11em;font-size:.78rem;font-weight:700}h1{margin:4px 0;font-size:clamp(1.7rem,4vw,2.5rem)}header p{margin:0;color:#dceaf0}.wrap{max-width:1180px;margin:auto;padding:22px}.tabs{display:flex;gap:8px;margin:0 0 18px}.tabs button,.action{border:0;border-radius:10px;padding:11px 16px;background:#e4edf0;color:var(--navy);font-weight:700}.tabs button[aria-selected=true],.action{background:var(--blue);color:#fff}.grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(340px,1.4fr);gap:18px}.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}h2{font-size:1.22rem;margin:0 0 14px}h3{font-size:1rem;margin:18px 0 7px}.field{margin:13px 0}.field label{display:flex;justify-content:space-between;gap:12px;font-weight:650}.field output{color:var(--blue);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal)}select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}.hint{font-size:.88rem;color:var(--muted)}.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:13px;border-radius:12px;background:#eff6f7}.metric span{display:block;font-size:.82rem;color:var(--muted)}.metric strong{font-size:1.25rem;font-variant-numeric:tabular-nums}.metric small{display:block;color:var(--muted)}.diagram{width:100%;height:auto;display:block;background:#f8fbfc;border:1px solid var(--line);border-radius:12px;margin-top:14px}.plot{width:100%;height:174px;display:block}.caption{display:flex;flex-wrap:wrap;gap:14px;font-size:.87rem;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.phaseA{background:#c84b4b}.phaseB{background:#2878b5}.phaseC{background:#008b83}.formula{background:#f5f8f9;border-left:3px solid var(--teal);padding:10px 12px;border-radius:0 8px 8px 0;font: .93rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.hidden{display:none}.lab section{margin:15px 0}.lab li{margin:7px 0}.lab table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.91rem}.lab th,.lab td{border:1px solid var(--line);padding:9px;text-align:left}.lab th{background:#eef4f6}.lab td[contenteditable=true]{min-width:72px;background:#fffdf2}.note{border-radius:10px;padding:12px;background:#fff6e3;color:#704c06}.foot{padding:25px;text-align:center;color:var(--muted);font-size:.88rem}@media(max-width:800px){.grid{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,1fr)}}@media(max-width:420px){.wrap{padding:14px}.card{padding:15px}.tabs{display:grid;grid-template-columns:1fr 1fr}.metric strong{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Yashwant Sinha · Power Systems Learning Lab</div><h1>Three-Phase Power Simulator</h1><p>Explore balanced three-phase loads, feeder effects, power, and phase relationships.</p></header>
+<main class="wrap">
+<nav class="tabs" aria-label="Lab sections"><button id="simTab" aria-selected="true" type="button">Simulator</button><button id="labTab" aria-selected="false" type="button">Lab experiment</button></nav>
+<section id="sim">
+<div class="grid">
+<div class="card">
+<h2>System settings</h2>
+<div class="field"><label for="vll">Source line voltage <output id="vllOut"></output></label><input id="vll" type="range" min="208" max="13800" step="1" value="480"></div>
+<div class="field"><label for="freq">Frequency <output id="freqOut"></output></label><input id="freq" type="range" min="50" max="60" step="1" value="60"></div>
+<div class="field"><label for="topology">Load connection</label><select id="topology"><option value="wye">Wye (star)</option><option value="delta">Delta</option></select></div>
+<div class="field"><label for="rload">Load resistance per phase <output id="rOut"></output></label><input id="rload" type="range" min="1" max="100" step="1" value="24"></div>
+<div class="field"><label for="xload">Load reactance per phase <output id="xOut"></output></label><input id="xload" type="range" min="0" max="100" step="1" value="18"></div>
+<div class="field"><label for="rline">Feeder resistance per phase <output id="rlOut"></output></label><input id="rline" type="range" min="0" max="5" step=".01" value=".12"></div>
+<div class="field"><label for="xline">Feeder reactance per phase <output id="xlOut"></output></label><input id="xline" type="range" min="0" max="5" step=".01" value=".08"></div>
+<p class="hint">R and X are per-phase values in ohms. The model assumes a balanced positive-sequence source and sinusoidal steady state.</p>
+<div class="formula" id="equations"></div>
+</div>
+<div class="card">
+<h2>Calculated results</h2>
+<div class="readout" id="metrics" aria-live="polite"></div>
+<svg class="diagram" viewBox="0 0 700 158" role="img" aria-label="Three phase source, feeder, and load diagram">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#176b87"/></marker></defs>
+<g fill="none" stroke-width="3"><path d="M35 38H205L300 38H555" stroke="#c84b4b"/><path d="M35 79H205L300 79H555" stroke="#2878b5"/><path d="M35 120H205L300 120H555" stroke="#008b83"/></g>
+<g fill="#102a43" font-family="system-ui" font-size="14"><text x="35" y="20">Balanced source</text><text x="218" y="20">Feeder impedance</text><text x="558" y="20">3-phase load</text><text x="40" y="34">A</text><text x="40" y="75">B</text><text x="40" y="116">C</text></g>
+<g fill="#fff" stroke="#176b87" stroke-width="2"><rect x="195" y="28" width="100" height="102" rx="10"/><rect x="555" y="28" width="112" height="102" rx="10"/></g>
+<g fill="#102a43" font-family="system-ui" font-size="13" text-anchor="middle"><text x="245" y="70">R + jX</text><text x="611" y="69" id="diagramLoad">Wye load</text><text x="611" y="91">balanced</text></g>
+</svg>
+<h3>Phase voltages and currents</h3><svg id="wave" class="plot" viewBox="0 0 700 174" role="img" aria-label="Three phase voltage waveforms separated by 120 degrees"></svg><div class="caption"><span><i class="dot phaseA"></i>Phase A</span><span><i class="dot phaseB"></i>Phase B</span><span><i class="dot phaseC"></i>Phase C</span><span>Waveforms are normalized for display.</span></div>
+<p class="hint" id="modelNote"></p>
+</div>
+</div>
+</section>
+<section id="lab" class="card lab hidden">
+<h2>Laboratory: Balanced Three-Phase Load and Feeder</h2>
+<p><strong>Purpose.</strong> Use a balanced three-phase model to examine the relationship between line and phase quantities, load connection, feeder impedance, power factor, and real power.</p>
+<section><h3>Learning objectives</h3><ul><li>Distinguish line-to-line voltage from phase voltage for wye and delta loads.</li><li>Calculate line current and balanced three-phase complex power.</li><li>Explain how feeder impedance changes the load voltage and introduces line losses.</li><li>Compare the simulation with hand calculations and describe model limitations.</li></ul></section>
+<section><h3>Procedure</h3><ol><li>Set a source voltage of 480 V line-to-line, 60 Hz; choose a wye load with R = 24 Ω and X = 18 Ω per phase. Set feeder R = 0.12 Ω and X = 0.08 Ω per phase.</li><li>Record the calculated line current, load line voltage, total real power, reactive power, power factor, and feeder loss below.</li><li>Change the load to delta while keeping the per-branch impedance unchanged. Record the results and explain the current change.</li><li>Return to wye. Increase feeder resistance to 0.6 Ω per phase and compare load voltage and loss with the first case.</li><li>Set load reactance to zero, then to 36 Ω. Describe the effect on current, power factor, and reactive power.</li><li>Verify one case using the equations. State assumptions that could cause a real installation to differ from this ideal model.</li></ol></section>
+<section><h3>Record observations</h3><p class="hint">Click the blank cells to enter your observations. Your entries stay in this browser tab and are not sent anywhere.</p><table><thead><tr><th>Case</th><th>Connection / change</th><th>Line current (A)</th><th>Load voltage (V LL)</th><th>P (kW)</th><th>Q (kVAr)</th><th>PF</th><th>Feeder loss (kW)</th></tr></thead><tbody>
+<tr><td>1</td><td>Wye, baseline</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>2</td><td>Delta, same branch Z</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>3</td><td>Wye, feeder R = 0.6 Ω</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>4</td><td>Wye, X = 0 Ω then 36 Ω</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+</tbody></table></section>
+<div class="formula">Wye: V<sub>phase</sub> = V<sub>LL</sub>/√3, I<sub>line</sub> = I<sub>phase</sub><br>Delta: V<sub>phase</sub> = V<sub>LL</sub>, I<sub>line</sub> = √3 I<sub>phase</sub><br>Balanced power: S = √3 V<sub>LL</sub>I<sub>line</sub>∠φ; P = √3 V<sub>LL</sub>I<sub>line</sub>cosφ<br>Feeder loss: P<sub>loss</sub> = 3 I<sub>line</sub>²R<sub>line</sub></div>
+<h3>Discussion</h3><ol><li>Why does a delta load with the same branch impedance draw a different line current from a wye load?</li><li>Which quantities changed when feeder resistance increased? Why?</li><li>How does reactive loading affect the source current and power factor?</li><li>List at least three limitations of a balanced steady-state simulator.</li></ol>
+<div class="note"><strong>Model scope:</strong> This is an educational steady-state phasor model. It does not model switching transients, harmonics, unbalanced faults, protection coordination, thermal limits, or equipment ratings. Do not use it for equipment selection or operational decisions.</div>
+</section>
+</main>
+<footer class="foot">Yashwant Sinha · Three-Phase Power Learning Lab · Runs entirely in your browser.</footer>
+<script>
+const ids=["vll","freq","topology","rload","xload","rline","xline"];
+const fmt=(n,d=2)=>Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(){
+ const vll=+vllEl.value,f=+freqEl.value,R=+rloadEl.value,X=+xloadEl.value,Rl=+rlineEl.value,Xl=+xlineEl.value,delta=topologyEl.value==="delta";
+ const vph=vll/Math.sqrt(3);
+ const rStar=delta?R/3:R,xStar=delta?X/3:X;
+ const zr=Rl+rStar,zi=Xl+xStar,zabs=Math.hypot(zr,zi),ang=Math.atan2(zi,zr);
+ const I=vph/zabs, vLoadPh=I*Math.hypot(rStar,xStar),vLoadLL=delta?vLoadPh:vLoadPh*Math.sqrt(3);
+ const phiLoad=Math.atan2(xStar,rStar),P=3*I*I*rStar/1000,Q=3*I*I*xStar/1000,loss=3*I*I*Rl/1000;
+ const Pline=3*I*I*Rl/1000,Qline=3*I*I*Xl/1000,sourceP=P+Pline,sourceQ=Q+Qline;
+ const sourceS=Math.hypot(sourceP,sourceQ),pf=sourceS?sourceP/sourceS:0;
+ const outputs=[["Line current",fmt(I)+" A","RMS, each line"],["Load line voltage",fmt(vLoadLL)+" V","RMS at load"],["Load real power",fmt(P)+" kW","three-phase total"],["Load reactive power",fmt(Q)+" kVAr",Q>=0?"inductive":"capacitive"],["Source power factor",fmt(pf,3),sourceQ>=0?"lagging":"leading"],["Feeder real loss",fmt(loss)+" kW","three-phase total"],["Phase impedance angle",fmt(ang*180/Math.PI,1)+"°","per-phase path"],["Source apparent power",fmt(sourceS)+" kVA","three-phase total"]];
+ metricsEl.innerHTML=outputs.map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div>').join("");
+ const branchI=delta?I/Math.sqrt(3):I;
+ equationsEl.innerHTML='V<sub>phase,source</sub> = '+fmt(vph)+' V · Z<sub>load,Y</sub> = '+fmt(zr-Rl)+' + j'+fmt(zi-Xl)+' Ω<br>I<sub>line</sub> = V<sub>phase,source</sub> / |Z<sub>feeder</sub> + Z<sub>load,Y</sub>| = '+fmt(I)+' A<br>I<sub>phase,load</sub> = '+fmt(branchI)+' A · φ<sub>load</sub> = '+fmt(phiLoad*180/Math.PI,1)+'°';
+ diagramLoad.textContent=delta?"Delta load":"Wye load";
+ modelNote.textContent='Current is calculated from the source phase voltage and the series per-phase feeder plus equivalent-wye load. The delta load is converted to its equivalent wye (ZΔ/3). Load voltage is the resulting RMS voltage at the load terminals.';
+ drawWave(f);
+ ["vllOut","freqOut","rOut","xOut","rlOut","xlOut"].forEach((id,i)=>document.getElementById(id).textContent=[fmt(vll,0)+" V LL",f+" Hz",fmt(R)+" Ω",fmt(X)+" Ω",fmt(Rl,2)+" Ω",fmt(Xl,2)+" Ω"][i]);
+}
+function drawWave(f){
+ const svg=waveEl, W=700,H=174,mid=88,amp=65;let s='<path d="M20 '+mid+'H680" stroke="#d9e3e7"/>';
+ const colors=["#c84b4b","#2878b5","#008b83"],phases=[0,-2*Math.PI/3,2*Math.PI/3];
+ phases.forEach((p,j)=>{let d="";for(let x=20;x<=680;x+=3){const t=(x-20)/660*2*Math.PI;const y=mid-amp*Math.sin(t+p);d+=(x===20?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)}s+='<path d="'+d+'" fill="none" stroke="'+colors[j]+'" stroke-width="2.6"/>'});
+ for(let i=0;i<4;i++){let x=20+i*220;s+='<path d="M'+x+' 18V158" stroke="#e8eef0" stroke-dasharray="3 5"/>'}
+ svg.innerHTML=s;
+}
+const vllEl=document.getElementById("vll"),freqEl=document.getElementById("freq"),topologyEl=document.getElementById("topology"),rloadEl=document.getElementById("rload"),xloadEl=document.getElementById("xload"),rlineEl=document.getElementById("rline"),xlineEl=document.getElementById("xline"),metricsEl=document.getElementById("metrics"),equationsEl=document.getElementById("equations"),waveEl=document.getElementById("wave");
+ids.forEach(id=>document.getElementById(id).addEventListener("input",calc));
+const simTab=document.getElementById("simTab"),labTab=document.getElementById("labTab"),sim=document.getElementById("sim"),lab=document.getElementById("lab");
+function show(which){const isSim=which==="sim";sim.classList.toggle("hidden",!isSim);lab.classList.toggle("hidden",isSim);simTab.setAttribute("aria-selected",String(isSim));labTab.setAttribute("aria-selected",String(!isSim))}
+simTab.addEventListener("click",()=>show("sim"));labTab.addEventListener("click",()=>show("lab"));
+calc();
+</script>
+</body>
+</html>
