@@ -20,7 +20,7 @@
 <div class="card">
 <h2>System settings</h2>
 <div class="field"><label for="vll">Source line voltage <output id="vllOut"></output></label><input id="vll" type="range" min="208" max="13800" step="1" value="480"></div>
-<div class="field"><label for="freq">Frequency <output id="freqOut"></output></label><input id="freq" type="range" min="50" max="60" step="1" value="60"></div>
+
 <div class="field"><label for="topology">Load connection</label><select id="topology"><option value="wye">Wye (star)</option><option value="delta">Delta</option></select></div>
 <div class="field"><label for="rload">Load resistance per phase <output id="rOut"></output></label><input id="rload" type="range" min="1" max="100" step="1" value="24"></div>
 <div class="field"><label for="xload">Load reactance per phase <output id="xOut"></output></label><input id="xload" type="range" min="0" max="100" step="1" value="18"></div>
@@ -62,10 +62,10 @@
 </main>
 <footer class="foot">Yashwant Sinha · Three-Phase Power Learning Lab · Runs entirely in your browser.</footer>
 <script>
-const ids=["vll","freq","topology","rload","xload","rline","xline"];
+const ids=["vll","topology","rload","xload","rline","xline"];
 const fmt=(n,d=2)=>Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
 function calc(){
- const vll=+vllEl.value,f=+freqEl.value,R=+rloadEl.value,X=+xloadEl.value,Rl=+rlineEl.value,Xl=+xlineEl.value,delta=topologyEl.value==="delta";
+ const vll=+vllEl.value,R=+rloadEl.value,X=+xloadEl.value,Rl=+rlineEl.value,Xl=+xlineEl.value,delta=topologyEl.value==="delta";
  const vph=vll/Math.sqrt(3);
  const rStar=delta?R/3:R,xStar=delta?X/3:X;
  const zr=Rl+rStar,zi=Xl+xStar,zabs=Math.hypot(zr,zi),ang=Math.atan2(zi,zr);
@@ -77,19 +77,19 @@ function calc(){
  metricsEl.innerHTML=outputs.map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div>').join("");
  const branchI=delta?I/Math.sqrt(3):I;
  equationsEl.innerHTML='V<sub>phase,source</sub> = '+fmt(vph)+' V · Z<sub>load,Y</sub> = '+fmt(zr-Rl)+' + j'+fmt(zi-Xl)+' Ω<br>I<sub>line</sub> = V<sub>phase,source</sub> / |Z<sub>feeder</sub> + Z<sub>load,Y</sub>| = '+fmt(I)+' A<br>I<sub>phase,load</sub> = '+fmt(branchI)+' A · φ<sub>load</sub> = '+fmt(phiLoad*180/Math.PI,1)+'°';
- diagramLoad.textContent=delta?"Delta load":"Wye load";
+ document.getElementById("diagramLoad").textContent=delta?"Delta load":"Wye load";
  modelNote.textContent='Current is calculated from the source phase voltage and the series per-phase feeder plus equivalent-wye load. The delta load is converted to its equivalent wye (ZΔ/3). Load voltage is the resulting RMS voltage at the load terminals.';
- drawWave(f);
- ["vllOut","freqOut","rOut","xOut","rlOut","xlOut"].forEach((id,i)=>document.getElementById(id).textContent=[fmt(vll,0)+" V LL",f+" Hz",fmt(R)+" Ω",fmt(X)+" Ω",fmt(Rl,2)+" Ω",fmt(Xl,2)+" Ω"][i]);
+ drawWave();
+ ["vllOut","rOut","xOut","rlOut","xlOut"].forEach((id,i)=>document.getElementById(id).textContent=[fmt(vll,0)+" V LL",fmt(R)+" Ω",fmt(X)+" Ω",fmt(Rl,2)+" Ω",fmt(Xl,2)+" Ω"][i]);
 }
-function drawWave(f){
+function drawWave(){
  const svg=waveEl, W=700,H=174,mid=88,amp=65;let s='<path d="M20 '+mid+'H680" stroke="#d9e3e7"/>';
  const colors=["#c84b4b","#2878b5","#008b83"],phases=[0,-2*Math.PI/3,2*Math.PI/3];
  phases.forEach((p,j)=>{let d="";for(let x=20;x<=680;x+=3){const t=(x-20)/660*2*Math.PI;const y=mid-amp*Math.sin(t+p);d+=(x===20?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)}s+='<path d="'+d+'" fill="none" stroke="'+colors[j]+'" stroke-width="2.6"/>'});
  for(let i=0;i<4;i++){let x=20+i*220;s+='<path d="M'+x+' 18V158" stroke="#e8eef0" stroke-dasharray="3 5"/>'}
  svg.innerHTML=s;
 }
-const vllEl=document.getElementById("vll"),freqEl=document.getElementById("freq"),topologyEl=document.getElementById("topology"),rloadEl=document.getElementById("rload"),xloadEl=document.getElementById("xload"),rlineEl=document.getElementById("rline"),xlineEl=document.getElementById("xline"),metricsEl=document.getElementById("metrics"),equationsEl=document.getElementById("equations"),waveEl=document.getElementById("wave");
+const vllEl=document.getElementById("vll"),topologyEl=document.getElementById("topology"),rloadEl=document.getElementById("rload"),xloadEl=document.getElementById("xload"),rlineEl=document.getElementById("rline"),xlineEl=document.getElementById("xline"),metricsEl=document.getElementById("metrics"),equationsEl=document.getElementById("equations"),waveEl=document.getElementById("wave");
 ids.forEach(id=>document.getElementById(id).addEventListener("input",calc));
 const simTab=document.getElementById("simTab"),labTab=document.getElementById("labTab"),sim=document.getElementById("sim"),lab=document.getElementById("lab");
 function show(which){const isSim=which==="sim";sim.classList.toggle("hidden",!isSim);lab.classList.toggle("hidden",isSim);simTab.setAttribute("aria-selected",String(isSim));labTab.setAttribute("aria-selected",String(!isSim))}
